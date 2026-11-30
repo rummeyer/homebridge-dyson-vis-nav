@@ -11,6 +11,8 @@ the plugin; the reasoning behind each one is in the commit it came from.
 
 ## [Unreleased]
 
+## [1.4.13] — 2026-11-30
+
 ### Changed
 
 - **The Dyson protocol layer is updated to matterbridge-dyson-robot 1.14.4**,
@@ -534,6 +536,7 @@ publishes as a standalone Matter node and all five clusters track the device
 through cleaning, docking, charging and fault states.
 
 [Unreleased]: https://github.com/rummeyer/homebridge-dyson-vis-nav/compare/v1.4.12...HEAD
+[1.4.13]: https://github.com/rummeyer/homebridge-dyson-vis-nav/compare/v1.4.11...v1.4.13
 [1.4.12]: https://github.com/rummeyer/homebridge-dyson-vis-nav/compare/v1.4.11...v1.4.12
 [1.4.11]: https://github.com/rummeyer/homebridge-dyson-vis-nav/compare/v1.4.10...v1.4.11
 [1.4.10]: https://github.com/rummeyer/homebridge-dyson-vis-nav/compare/v1.4.9...v1.4.10
