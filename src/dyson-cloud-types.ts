@@ -96,11 +96,11 @@ export enum DysonManifestCapability {
     ChangeWiFi                  = 'ChangeWifi',
     ChildLock                   = 'ChildLock',
     CleaningStrategies          = 'CleaningStrategies',
+    DST                         = 'DST',
     Daylight                    = 'Daylight',
     DelayedDryingDuration       = 'DelayedDryingDuration',
     DirectedCleaning            = 'DirectedCleaning',
     DoNotDisturbMode            = 'DoNotDisturbMode',
-    DST                         = 'DST',
     DustDetection               = 'DustDetection',
     EnvironmentalData           = 'EnvironmentalData',
     ExtendedAQ                  = 'ExtendedAQ',
@@ -114,7 +114,9 @@ export enum DysonManifestCapability {
     PersonalDaylight            = 'PersonalDaylight',
     ReadyOffDock                = 'ReadyOffDock',
     Restrictions                = 'Restrictions',
-    Scheduling                  = 'Scheduling'
+    Scheduling                  = 'Scheduling',
+    SelfCleanOptionsV           = 'SelfCleanOptionsV2',
+    SelfCleanV2                 = 'SelfCleanV2'
 };
 export interface DysonManifestFirmware {
     autoUpdateEnabled:          boolean;
@@ -195,7 +197,7 @@ export interface DysonConnectionStatusResponseV1 {
 // GET /v1/pats?locale={locale}
 export interface DysonProductAttributes {
     connectionCategory:         DysonManifestConnectionCategory;
-    countryCode:                DysonProductCountryCode | '';
+    countryCode:                string;
     deviceCategory:             DysonManifestCategory;
     generation?:                number;
     model:                      string;             // e.g. 'RB01' or 'TP02'
@@ -232,6 +234,7 @@ export interface DysonFaultDescriptionPermissive extends DysonFaultDescription {
     id?:                        string;
     nextActionRequired?:        string;
     priority?:                  number;
+    hasPushNotification?:       boolean;
 }
 export type DysonFaultResponseV1 = DysonFaultDescription[];
 export type DysonFaultResponseV1Permissive = DysonFaultDescriptionPermissive[];

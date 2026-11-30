@@ -1,8 +1,8 @@
 {
     "repository": "https://github.com/thoukydides/matterbridge-dyson-robot.git",
     "baseline": {
-        "ref": "v1.12.4",
-        "commit": "5e00331d7b318e8111ab76a4e80dcf3e6b8f1530"
+        "ref": "v1.14.4",
+        "commit": "6cacb47e16898e9c5bf461b7dae462d60b22c8da"
     },
     "comment": [
         "The Dyson protocol layer is carried over from matterbridge-dyson-robot",
@@ -16,10 +16,22 @@
         "files look diverged when they are not."
     ],
     "rewrites": [
-        ["from 'matterbridge/logger'", "from './logger.js'"],
-        ["from 'matterbridge/matter/clusters'", "from './matter-clusters.js'"],
-        ["import { MaybePromise } from 'matterbridge/matter';", "import { MaybePromise } from './utils.js';"],
-        ["import { CommonAreaNamespaceTag } from 'matterbridge/matter';", "import { CommonAreaNamespaceTag } from './matter-clusters.js';"]
+        [
+            "from 'matterbridge/logger'",
+            "from './logger.js'"
+        ],
+        [
+            "from 'matterbridge/matter/clusters'",
+            "from './matter-clusters.js'"
+        ],
+        [
+            "import { MaybePromise } from 'matterbridge/matter';",
+            "import { MaybePromise } from './utils.js';"
+        ],
+        [
+            "import { CommonAreaNamespaceTag } from 'matterbridge/matter';",
+            "import { CommonAreaNamespaceTag } from './matter-clusters.js';"
+        ]
     ],
     "headerLines": {
         "upstream": 2,
@@ -29,13 +41,14 @@
         "async-eventemitter.ts",
         "decorator-changed.ts",
         "dyson-360-cloud-types.ts",
+        "dyson-360-jdm-types.ts",
         "dyson-360-msg-types.ts",
         "dyson-360-types.ts",
         "dyson-bitmap-ansi.ts",
         "dyson-bitmap-octet.ts",
-        "dyson-cloud-api.ts",
         "dyson-cloud-api-device.ts",
         "dyson-cloud-api-ua.ts",
+        "dyson-cloud-api.ts",
         "dyson-cloud-error.ts",
         "dyson-cloud-types.ts",
         "dyson-cloud.ts",
@@ -64,6 +77,8 @@
         "error-360.ts",
         "log-error.ts",
         "logger-options.ts",
+        "ti-tagged-checker.ts",
+        "ti-tagged-utils.ts",
         "utils.ts"
     ],
     "notPorted": {
@@ -72,7 +87,8 @@
             "dyson-air-*.ts",
             "dyson-device-air*.ts",
             "dyson-mqtt-air.ts",
-            "dyson-360-jdm-*.ts",
+            "dyson-360-jdm-props-types.ts",
+            "dyson-360-jdm-status-types.ts",
             "dyson-mqtt-360-jdm.ts",
             "dyson-device-360-jdm.ts",
             "dyson-device-360-mop.ts",

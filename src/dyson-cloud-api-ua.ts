@@ -5,16 +5,15 @@
 import { AnsiLogger, LogLevel } from './logger.js';
 import { Config } from './config-types.js';
 import { Client, Dispatcher } from 'undici';
-import { columns, getValidationTree, MS, REDACTED, redactBody, redactSecrets } from './utils.js';
+import { columns, MS, REDACTED, redactBody, redactSecrets } from './utils.js';
 import { IncomingHttpHeaders } from 'undici/types/header.js';
 import { Checker, CheckerT, IErrorDetail } from 'ts-interface-checker';
-import { INSPECT_VERBOSE } from './logger-options.js';
-import { inspect } from 'util';
 import { STATUS_CODES } from 'http';
 import { PLUGIN_NAME, PLUGIN_VERSION } from './settings.js';
 import { DysonCloudError, DysonCloudStatusCodeError, RETRY_BEHAVIOUR_NON_API } from './dyson-cloud-error.js';
 import { setTimeout } from 'node:timers/promises';
 import { MaybePromise } from './utils.js';
+import { logCheckerValidation } from './ti-tagged-checker.js';
 
 // Request types
 export type Method      = Dispatcher.HttpMethod;
@@ -253,12 +252,7 @@ export class DysonCloudAPIUserAgent {
 
     // Log checker validation errors
     logCheckerValidation(level: LogLevel, request: Request, body?: unknown, errors?: IErrorDetail[]): void {
-        this.log.log(level, `${request.method} ${request.path}:`);
-        if (errors) {
-            const validationLines = getValidationTree(errors);
-            validationLines.forEach(line => { this.log.log(level, line); });
-        }
-        const bodyLines = inspect(redactSecrets(body), INSPECT_VERBOSE).split('\n');
-        bodyLines.forEach(line => { this.log.info(`    ${line}`); });
+        const context = `${request.method} ${request.path}`;
+        logCheckerValidation(this.log, level, context, redactSecrets(body), errors);
     }
 }

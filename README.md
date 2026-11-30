@@ -153,6 +153,8 @@ The robot is **not** part of the Homebridge bridge you have already paired. Appl
 
 **Where the controls are.** Tap the tile to open the robot; the cleaning modes sit above the **Start** button. The tile itself only starts and stops.
 
+**Stopping a clean.** Apple's robot view has no separate stop button. While the robot cleans, open it: **Pause** holds it where it is, and **Return to Dock** ends the clean and sends it home — the plugin sends the robot the same *abort* the MyDyson app's stop does. *"Hey Siri, send the vacuum to its dock"* does the same.
+
 **Cleaning modes.** Auto, Quick, Quiet and Max mirror the modes in the MyDyson app. Choosing one here sets the robot's **default** mode, the same setting the MyDyson app shows.
 
 **Rooms with their own setting.** In the MyDyson app you can give an individual room its own cleaning strategy. Those settings live in Dyson's cloud and this plugin never changes them — so a room set to Max keeps cleaning at Max even when the default is Quick. While a clean is running, the Home app shows the mode the robot is **actually** using, not the default.

@@ -121,10 +121,8 @@ function prepareMap360VisNav(
     map?:   Dyson360PersistentMapResponseV1
 ) {
     // Check that the bitmaps are all the same resolution
-    const resolutions = new Set<number>([
-        clean.cleanedFootprint.resolution,
-        clean.dustMap.resolution
-    ]);
+    const resolutions = new Set<number>([clean.cleanedFootprint.resolution]);
+    if (clean.dustMap) resolutions.add(clean.dustMap.resolution);
     if (map) {
         resolutions.add(map.presentationMap.resolution);
         resolutions.add(map.zonesDefinition.zonesMap.resolution);
@@ -187,11 +185,21 @@ function prepareMap360VisNav(
     }
 
     // Convert the dust level data into a bitmap
-    const { width: dustWidth, height: dustHeight } = clean.dustMap;
-    const dustData = clean.dustMap.dustData[0];
-    assertIsDefined(dustData);
-    const dustDataDecoded = inflateSync(Buffer.from(dustData.data, 'base64'));
-    const dustDataBitmap = new DysonBitmapOctet(dustWidth, dustHeight, dustDataDecoded);
+    let dustDataBitmap: DysonBitmapOctet;
+    let dustScaleFactor = 0;
+    if (clean.dustMap) {
+        // Decode the dust level data and convert to a bitmap
+        const { width: dustWidth, height: dustHeight } = clean.dustMap;
+        const dustData = clean.dustMap.dustData[0];
+        assertIsDefined(dustData);
+        dustScaleFactor = dustData.scaleFactor;
+        const dustDataDecoded = inflateSync(Buffer.from(dustData.data, 'base64'));
+        dustDataBitmap = new DysonBitmapOctet(dustWidth, dustHeight, dustDataDecoded);
+    } else {
+        // No dust level data, so create an empty dust bitmap
+        const emptyBuffer = Buffer.alloc(1, 0);
+        dustDataBitmap = new DysonBitmapOctet(1, 1, emptyBuffer);
+    }
 
     // A clean the robot began with a wrong idea of where it was or which way
     // it faced lies moved or turned on the map, although the cloud places it
@@ -221,7 +229,7 @@ function prepareMap360VisNav(
     renderer.rotation = map?.zonesDefinition.persistentMapDisplayOrientation ?? 0;
 
     // Dust level as a fraction of the maximum
-    const dustScale = dustData.scaleFactor || 255;
+    const dustScale = dustScaleFactor || 255;
     return { renderer, mmPerPixel, cleanedBitmap, dustScale };
 }
 

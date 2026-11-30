@@ -2,11 +2,12 @@
 // Copyright © 2026 Oliver Rummeyer
 // Derived from matterbridge-dyson-robot, copyright © 2025-2026 Alexander Thoukydides
 
+import assert from 'assert';
 import {
     DysonDevice,
     DysonDeviceConstructorParams
 } from './dyson-device-base.js';
-import { DysonMqtt360, DysonMqttStatus360 } from './dyson-mqtt-360.js';
+import { DysonMqtt360, DysonMqtt360Msg, DysonMqttStatus360 } from './dyson-mqtt-360.js';
 import { assertIsDefined, formatMilliseconds, formatSeconds, MS, plural, tryListener } from './utils.js';
 import { DysonMqttStatus } from './dyson-mqtt.js';
 import { BasicInformation } from './matter-clusters.js';
@@ -33,7 +34,6 @@ import {
     Dyson360FaultMapper,
     Dyson360MappedFaults
 } from './dyson-device-360-faults.js';
-import { assert } from 'console';
 import {
     DysonDevice360Command,
     DysonDevice360CommandHandlers
@@ -42,8 +42,6 @@ import { MaybePromise } from './utils.js';
 import { VendorId } from './matter-clusters.js';
 import { setTimeout } from 'node:timers/promises';
 import { CleanRecordRaw, makeCleanRecordId, saveCleanRecord } from './dyson-clean-history.js';
-import { DysonMsgAny } from './dyson-mqtt-parse.js';
-import { TypeMap as DysonMsgMap360 } from './ti/dyson-360-msg-types.js';
 
 // Details of a completed clean
 export interface Dyson360CleanSummary {
@@ -121,11 +119,12 @@ const STATE_MAP: Record<Dyson360State, StateMapColumns> = {
     [Dyson360State.MappingRunning]:         ['Mapping',     'Running',          false],
     [Dyson360State.Aborted]:                ['Idle',        'SeekingCharger',   false]
 };
-export function dyson360MapState(state: Dyson360State): {
+export interface Dyson360MappedState {
     runMode:            RvcRunMode360,
     operationalState:   RvcOperationalState.OperationalState,
     isDocked:           boolean
-} {
+}
+export function dyson360MapState(state: Dyson360State): Dyson360MappedState {
     const [runMode, operationState, isDocked] = STATE_MAP[state];
     return {
         runMode:            RvcRunMode360[runMode],
@@ -135,6 +134,8 @@ export function dyson360MapState(state: Dyson360State): {
 }
 
 // Mapping of robot power mode to its corresponding Matter Clean Mode and label
+// (Upstream 1.14 models clean modes as vacuum/mop index pairs for robots that
+// mop; the Vis Nav does not, and this port keeps one mode per power level.)
 export type Dyson360PowerLevel = Dyson360PowerMode | Dyson360VacuumMode;
 export type Dyson360PowerLevelMap = [Dyson360PowerLevel, ...RvcCleanModeLabels[number]];
 
@@ -150,7 +151,7 @@ export abstract class DysonDevice360Base<T extends DysonMqtt360 = DysonMqtt360>
     // The MQTT client and status update listener
     static override readonly mqttConstructor = DysonMqtt360;
     mqttStatusListener:     () => void;
-    mqttMessageListener:    (msg: DysonMsgAny<DysonMsgMap360>) => void;
+    mqttMessageListener:    (msg: DysonMqtt360Msg) => void;
 
     // The RVC Matter accessory
     endpoint?:              Endpoint360;
@@ -269,7 +270,7 @@ export abstract class DysonDevice360Base<T extends DysonMqtt360 = DysonMqtt360>
     abstract getCurrentPowerLevel(): Dyson360PowerLevel | undefined;
 
     // Handle a received MQTT message
-    async mqttMessageReceived(msg: DysonMsgAny<DysonMsgMap360>): Promise<void> {
+    async mqttMessageReceived(msg: DysonMqtt360Msg): Promise<void> {
         switch (msg.msg) {
         case 'MAP-UPLOAD-STATUS':
             // Spot+Scrub Ai doesn't provide cleanId in its normal status
@@ -379,13 +380,14 @@ export abstract class DysonDevice360Base<T extends DysonMqtt360 = DysonMqtt360>
         this.trackReachability(status.reachable);
 
         // Map the state to cluster attribute values
-        const faults = await this.faultMapper.mapFault(status.state, status.faults, status.activeFaults);
         const cleanMode         = this.mapCleanMode(status);
-        const { runMode }       = dyson360MapState(status.state);
-        const operationalState  = this.mapOperationalState(status, faults);
-        const batteryStatus     = this.mapBatteryStatus(status, faults);
+        const mappedState       = dyson360MapState(status.state);
+        const faults            = await this.faultMapper.mapFault(status.state, status.faults, status.activeFaults);
+        const operationalState  = this.mapOperationalState(status, mappedState, faults);
+        const batteryStatus     = this.mapBatteryStatus(status, mappedState, faults);
 
         // Update all of the clusters
+        const { runMode } = mappedState;
         await Promise.all([
             this.endpoint.updateReachable(status.reachable),
             this.endpoint.updateRvcCleanMode(cleanMode),
@@ -439,8 +441,12 @@ export abstract class DysonDevice360Base<T extends DysonMqtt360 = DysonMqtt360>
     }
 
     // Convert the battery status to Power Source cluster attributes
-    mapBatteryStatus(status: DysonMqttStatus<DysonMqttStatus360>, faults: Dyson360MappedFaults): UpdatePowerSource360 {
-        const { operationalState, isDocked } = dyson360MapState(status.state);
+    mapBatteryStatus(
+        status:         DysonMqttStatus<DysonMqttStatus360>,
+        mappedState:    Dyson360MappedState,
+        faults:         Dyson360MappedFaults
+    ): UpdatePowerSource360 {
+        const { operationalState, isDocked } = mappedState;
         const { batteryChargeLevel } = status;
         const { activeBatFaults, activeBatChargeFaults } = faults;
         if (!isDocked) activeBatChargeFaults.length = 0;
@@ -493,8 +499,11 @@ export abstract class DysonDevice360Base<T extends DysonMqtt360 = DysonMqtt360>
     }
 
     // Convert the status to RVC Operational State cluster attributes
-    mapOperationalState(status: DysonMqttStatus<DysonMqttStatus360>, faults: Dyson360MappedFaults): UpdateRvcOperationalState360 {
-        const mappedState = dyson360MapState(status.state);
+    mapOperationalState(
+        _status:        DysonMqttStatus<DysonMqttStatus360>,
+        mappedState:    Dyson360MappedState,
+        faults:         Dyson360MappedFaults
+    ): UpdateRvcOperationalState360 {
         const isActive = mappedState.runMode !== RvcRunMode360.Idle;
 
         // A device that stopped responding long ago tells us nothing about what
@@ -517,7 +526,7 @@ export abstract class DysonDevice360Base<T extends DysonMqtt360 = DysonMqtt360>
         // Ensure consistent Operational State and Operational Error
         const { operationalError } = faults;
         let { operationalState } = mappedState;
-        if (operationalError.errorStateId !== RvcOperationalState.ErrorState.NoError) {
+        if (operationalError.errorStateId) { // !== RvcOperationalState.ErrorState.NoError
             // Force Error state if an error is being reported
             operationalState = RvcOperationalState.OperationalState.Error;
         } else {

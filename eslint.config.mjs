@@ -64,6 +64,16 @@ export default defineConfig(
             '@typescript-eslint/consistent-indexed-object-style':   'off'
         }
     }, {
+        // Carried over from upstream byte for byte (see CONTRIBUTING.md):
+        // a "≠" in a log message, and type helpers that resolve to {} for an
+        // empty suite. Edited to please the linter they would no longer take
+        // upstream fixes wholesale.
+        files: ['**/ti-tagged-checker.ts', '**/ti-tagged-utils.ts'],
+        rules: {
+            'no-irregular-whitespace':                              'off',
+            '@typescript-eslint/no-generated-empty-object-type':    'off'
+        }
+    }, {
         ignores: [ '**/ti/', 'dist/', 'homebridge-ui/' ]
     }
 );

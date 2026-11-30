@@ -86,6 +86,26 @@ enumerated attribute as a plain `number`, so nothing more is needed.
   environment variable that silently supplies credentials is worth removing
   rather than explaining — Homebridge's verification bot flags it for manual
   security review, and it has no purpose here. Do not let a sync bring it back.
+- **Clean modes stay one per power level.** Upstream 1.14 models RVC Clean
+  Mode as vacuum and mop variants by index, with richer mode tags, for robots
+  that mop. The Vis Nav does not, and the port's single-mode model also carries
+  the `mapCleanMode` deviation above, so `dyson-device-360-base.ts` and
+  `dyson-device-360-commands.ts` keep it.
+- **`error-360.ts` returns plain objects**, not matter.js struct instances as
+  upstream 1.13 does: this port's clusters are its own declarations, and
+  Homebridge takes plain values.
+- **`ESNext.Collection`** is in `src/tsconfig.json`'s `lib`, because upstream's
+  `ti-tagged-*.ts` use `Set.union` and friends — in Node since 22.
+
+#### Not adopted yet (from the 1.14.4 sync)
+
+Persistent mapping of Dyson zones to Matter areas (upstream 1.13.4), the
+robot's current zone during whole-home cleans and inferred from its position
+(1.14.2), and the zone icons' common-area tags. They span
+`dyson-device-360-zones.ts`, `dyson-device-360.ts`, `dyson-device-base.ts`
+(a persistence parameter) and `dyson-device.ts`, and change how rooms appear in
+the Home app — a port of their own, worth doing next. Until then those files
+stay at the 1.12.4 port, apart from the message type the new validation needs.
 
 ---
 

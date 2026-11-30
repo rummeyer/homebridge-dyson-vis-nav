@@ -69,12 +69,18 @@ export interface Dyson360PointUnrotated extends Dyson360Point {
 // Dyson robot vacuum route position (Spot+Scrub only)
 export enum Dyson360RouteUpdate {
     Traversing                          = 0,
-    Cleaning                            = 1
+    Vacuuming                           = 1,
+    Mopping                             = 2,
+    VacuumingAndMopping                 = 3
 }
 export interface Dyson360PointPath extends Dyson360Point {
     update:                             Dyson360RouteUpdate;
 }
-export interface Dyson360PointRobot extends Dyson360PointRotated {
+export interface Dyson360RobotLocation extends Dyson360PointRotated {
+    id:                                 string;         // Incrementing index as string
+    update:                             Dyson360RouteUpdate;
+}
+export interface Dyson360RobotGlobalPosition extends Dyson360PointRotated {
     id:                                 number;         // Incrementing index
     update:                             Dyson360RouteUpdate;
 }
@@ -197,7 +203,8 @@ export type Dyson360CleaningProgramme =
 export enum Dyson360CleanType {
     Vacuum                              = 'vacuum',
     Mop                                 = 'mop',
-    VacuumAndMop                        = 'vacuumAndMop'
+    VacuumAndMop                        = 'vacuumAndMop',
+    VacuumThenMop                       = 'vacuumThenMop'
 }
 
 // Dyson robot vacuum zone status (360 Heurist and later)
@@ -215,9 +222,8 @@ export interface Dyson360ZoneStatus {
 
 // Dyson robot vacuum planned trajectory (Spot+Scrub Ai only)
 export enum Dyson360PresentationType {
-    Perimeter                           = 0,
-    Sweep                               = 1,
-    Turn                                = 2
+    Wall                                = 0,
+    Opening                             = 1
 }
 
 // Dyson robot vacuum map upload status (Spot+Scrub Ai only)
@@ -260,11 +266,11 @@ export enum Dyson360WaterLevel {
 // Dyson robot vacuum zone settings (Spot+Scrub Ai only)
 export interface Dyson360ZoneSettings {
     cleanType:                          Dyson360CleanType;
-    cleaningStrategy:                   Dyson360VacuumMode;
-    dryPasses:                          Dyson360VacuumPasses;
+    cleaningStrategy?:                  Dyson360VacuumMode;
+    dryPasses?:                         Dyson360VacuumPasses;
     isUvScanOn?:                        boolean;            // UV sterilisation pass
-    mopPasses:                          Dyson360MopPasses;
-    waterLevel:                         Dyson360WaterLevel;
+    mopPasses?:                         Dyson360MopPasses;
+    waterLevel?:                        Dyson360WaterLevel;
 }
 
 // Dyson robot vacuum map data (after base64 and gzip decoding) (360 Eye only)
@@ -418,6 +424,11 @@ export enum Dyson360BackWashType {
     AfterClean                          = 'AFTER_CLEAN',
     Room                                = 'ROOM',
     Time                                = 'TIME'
+}
+
+// Dyson robot vacuum trigger for emptying dust bin (Spot+Scrub Ai only)
+export enum Dyson360EmptyBinType {
+    Time                                = 'time'
 }
 
 // Dyson robot vacuum dock state (Spot+Scrub Ai only)

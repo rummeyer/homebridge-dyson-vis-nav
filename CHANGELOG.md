@@ -11,6 +11,19 @@ the plugin; the reasoning behind each one is in the commit it came from.
 
 ## [Unreleased]
 
+### Changed
+
+- **The Dyson protocol layer is updated to matterbridge-dyson-robot 1.14.4**,
+  from 1.12.4: the robot's messages are checked by upstream's rewritten
+  validation, and serial numbers and broker credentials are masked better in
+  the log. Clean modes and the room mapping stay as they were; see
+  CONTRIBUTING.md.
+
+### Fixed
+
+- **A clean whose map has no dust data** is drawn instead of failing: the
+  cloud sends some cleaned-area maps without it (upstream 1.14.4).
+
 ## [1.4.12] — 2026-11-09
 
 ### Fixed

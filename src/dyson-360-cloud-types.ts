@@ -23,7 +23,7 @@ import {
     Dyson360PointRotated,
     Dyson360PointUnrotated,
     Dyson360PointPath,
-    Dyson360PointRobot,
+    Dyson360RobotLocation,
     Dyson360DirtType
 } from './dyson-360-types.js';
 import {
@@ -129,7 +129,7 @@ export interface Dyson360PersistentMapZonesDefinitionV1 {
     persistentMapName:                  string;             // e.g. 'Downstairs'
     persistentMapOffset:                Dyson360PointRotated;
     persistentMapVersion:               number;             // e.g. 1
-    thresholds:                         Dyson360PersistentMapThreshold[];
+    thresholds?:                        Dyson360PersistentMapThreshold[];
     zoneProperties:                     Dyson360PersistentMapMetadataZoneProperties[],
     zones:                              Dyson360PersistentMapMetadataZoneV1[],
     zonesMap:                           Dyson360PersistentMapBitmap;
@@ -194,7 +194,8 @@ export interface Dyson360PersistentMapZonePresentation {
 export interface Dyson360PersistentMapZoneV2 extends Dyson360PersistentMapMetadataZoneBase {
     cleanStatus:                        Dyson360ZoneCleanStatus;
     nameLocation:                       Dyson360Point;
-    presentation:                       Dyson360PersistentMapZonePresentation[]
+    presentation:                       Dyson360PersistentMapZonePresentation[];
+    settings:                           Dyson360ZoneSettings;
     type?:                              Dyson360ZoneType;
     visited:                            Dyson360Point[];
 }
@@ -246,7 +247,7 @@ export interface Dyson360LiveMapCleaningResponseV1 {
     obstacles:                          Dyson360Point[];
     orientation:                        number;
     restrictions:                       Dyson360PersistentMapRestrictionV2[];
-    robotLocation:                      Dyson360PointRobot;
+    robotLocation?:                     Dyson360RobotLocation;
     spotZones:                          [];
     swingDoors:                         [];
     taskBeginTime:                      number;             // seconds since epoch
@@ -259,7 +260,7 @@ export interface Dyson360LiveMapMappingResponseV1 {
     dockLocation:                       Dyson360PointRotated;
     mapData:                            number[];
     orientation:                        number;
-    robotLocation:                      Dyson360PointRobot;
+    robotLocation?:                     Dyson360RobotLocation;
     taskBeginTime:                      number;             // milliseconds since epoch
 }
 
@@ -294,7 +295,7 @@ export interface Dyson360CleanMapV1 {
     cleanedFootprint:                   Dyson360PersistentMapBitmap;
     cleanId:                            string;             // UUID
     cleanTimeline:                      Dyson360CleanTimelineEntry[];
-    dustMap:                            DysonCleanMapDustMapV1;
+    dustMap:                            DysonCleanMapDustMapV1 | null;
     highSensitivityAdditionalObjects:   Dyson360PersistentMapBitmap;
     lowSensitivityObjects:              Dyson360PersistentMapBitmap;
     occupancyProbability:               Dyson360PersistentMapBitmap;
@@ -351,5 +352,6 @@ export interface Dyson360ZoneBehavioursRequestV1 {
 // GET /v1/support/product-faults/{serial}?locale={languagecode}&market={countrycode}&faultCode=<code> (Spot+Scrub Ai only)
 export interface Dyson360FaultDescription extends DysonFaultDescription {
     nextActionRequired?:                Dyson360FaultNextAction;
+    hasPushNotification?:               boolean;
 }
 export type Dyson360FaultResponseV1 = Dyson360FaultDescription[];
