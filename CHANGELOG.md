@@ -11,6 +11,8 @@ the plugin; the reasoning behind each one is in the commit it came from.
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-12-18
+
 ### Changed
 
 - **Rooms keep their place in the Home app.** Which Dyson room is which
@@ -552,7 +554,8 @@ Verified end to end by replaying a recorded Vis Nav MQTT session: the accessory
 publishes as a standalone Matter node and all five clusters track the device
 through cleaning, docking, charging and fault states.
 
-[Unreleased]: https://github.com/rummeyer/homebridge-dyson-vis-nav/compare/v1.4.12...HEAD
+[Unreleased]: https://github.com/rummeyer/homebridge-dyson-vis-nav/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/rummeyer/homebridge-dyson-vis-nav/compare/v1.4.13...v1.5.0
 [1.4.13]: https://github.com/rummeyer/homebridge-dyson-vis-nav/compare/v1.4.11...v1.4.13
 [1.4.12]: https://github.com/rummeyer/homebridge-dyson-vis-nav/compare/v1.4.11...v1.4.12
 [1.4.11]: https://github.com/rummeyer/homebridge-dyson-vis-nav/compare/v1.4.10...v1.4.11
