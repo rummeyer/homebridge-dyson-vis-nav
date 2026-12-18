@@ -31,6 +31,10 @@
         [
             "import { CommonAreaNamespaceTag } from 'matterbridge/matter';",
             "import { CommonAreaNamespaceTag } from './matter-clusters.js';"
+        ],
+        [
+            "import { Semtag } from 'matterbridge/matter/types';",
+            "import { Semtag } from './matter-clusters.js';"
         ]
     ],
     "headerLines": {

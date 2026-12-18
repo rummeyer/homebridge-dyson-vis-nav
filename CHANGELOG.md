@@ -11,6 +11,16 @@ the plugin; the reasoning behind each one is in the commit it came from.
 
 ## [Unreleased]
 
+### Changed
+
+- **Rooms keep their place in the Home app.** Which Dyson room is which
+  Matter area is now saved, so renaming, redrawing or adding rooms in the
+  MyDyson app, or a restart, no longer shuffles them; a room redrawn under a
+  new id is recognised by its name, size or icon (upstream 1.13.4). The
+  first start keeps the numbering the rooms have today.
+- **The current room is shown during a full clean** as well, not only
+  during a room clean (upstream 1.14.2).
+
 ### Fixed
 
 - **Room, map and error names with umlauts or emoji** are shortened to

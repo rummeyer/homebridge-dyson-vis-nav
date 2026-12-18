@@ -123,6 +123,12 @@ export namespace RvcOperationalState {
 
 // ── Service Area cluster ──────────────────────────────────────────────────
 
+// A `new`-able function returning a plain copy of its argument
+type StructConstructor<T> = new (init: T) => T;
+function struct<T extends object>(): StructConstructor<T> {
+    return function (init: T): T { return { ...init }; } as unknown as StructConstructor<T>;
+}
+
 export namespace ServiceArea {
 
     export enum SelectAreasStatus {
@@ -166,6 +172,17 @@ export namespace ServiceArea {
         status:             OperationalStatus;
         totalOperationalTime?: number | null;
     }
+
+    // Constructors in the shape of matter.js's struct classes, so the carried-
+    // over zone code can build them as upstream does. Each yields a plain
+    // object, which is what Homebridge's updateAccessoryState takes.
+    // (no-useless-assignment misreads exported namespace members as unused)
+    /* eslint-disable no-useless-assignment */
+    export const AreaInfo = struct<AreaInfo>();
+    export const Area     = struct<Area>();
+    export const Map      = struct<Map>();
+    export const Progress = struct<Progress>();
+    /* eslint-enable no-useless-assignment */
 }
 
 // ── Mode Base (shared by RVC Run Mode and RVC Clean Mode) ─────────────────

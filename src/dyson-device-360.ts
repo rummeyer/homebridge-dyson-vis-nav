@@ -8,17 +8,26 @@ import {
     Dyson360CleaningMode,
     Dyson360VacuumMode,
     Dyson360TimelineEvent,
-    Dyson360ZoneCleanStatus
+    Dyson360ZoneCleanStatus,
+    Dyson360ZoneIcon
 } from './dyson-360-types.js';
 import {
     DysonDevice360Base,
     Dyson360PowerLevelMap,
     Dyson360CleanSummaryResult
 } from './dyson-device-360-base.js';
-import { Dyson360CleaningStatus, DysonDevice360ZonesMixin } from './dyson-device-360-zones.js';
+import {
+    Dyson360CleaningStatus,
+    Dyson360CommonAreaTag,
+    Dyson360CurrentZone,
+    Dyson360ZoneFingerprints,
+    DysonDevice360ZonesMixin
+} from './dyson-device-360-zones.js';
 import { dysonRenderMap360VisNav } from './dyson-device-360-map.js';
 import {
     Dyson360PersistentMapMetadataResponseV1,
+    Dyson360PersistentMapMetadataV1,
+    Dyson360PersistentMapMetadataZoneV1,
     Dyson360PersistentMapResponseV1
 } from './dyson-360-cloud-types.js';
 import { DysonMqttStatus360 } from './dyson-mqtt-360.js';
@@ -26,9 +35,33 @@ import { DysonMqttStatus } from './dyson-mqtt.js';
 import { listCleanRecords } from './dyson-clean-history.js';
 import { logError } from './log-error.js';
 import { assertIsDefined, tryListener } from './utils.js';
+import { CommonAreaNamespaceTag } from './matter-clusters.js';
+
+// Mapping of Dyson 360 Vis Nav area icons/names to Matter common areas
+type LocationTypeMapping = Dyson360CommonAreaTag | [RegExp, Dyson360CommonAreaTag][];
+const LOCATION_ICON_MAP: Record<Dyson360ZoneIcon, LocationTypeMapping> = {
+    [Dyson360ZoneIcon.Balcony]:     CommonAreaNamespaceTag.Balcony.tag,
+    [Dyson360ZoneIcon.Bathroom]:    CommonAreaNamespaceTag.Bathroom.tag,
+    [Dyson360ZoneIcon.Bedroom]: [
+        [/^Guest room$/i,           CommonAreaNamespaceTag.GuestBedroom.tag],
+        [/^/,                       CommonAreaNamespaceTag.Bedroom.tag]
+    ],
+    [Dyson360ZoneIcon.DiningRoom]:  CommonAreaNamespaceTag.Dining.tag,
+    [Dyson360ZoneIcon.Hallway]:     CommonAreaNamespaceTag.Hallway.tag,
+    [Dyson360ZoneIcon.Kitchen]:     CommonAreaNamespaceTag.Kitchen.tag,
+    [Dyson360ZoneIcon.LivingRoom]:  CommonAreaNamespaceTag.LivingRoom.tag,
+    [Dyson360ZoneIcon.MainBedroom]: CommonAreaNamespaceTag.PrimaryBedroom.tag,
+    [Dyson360ZoneIcon.Study]:       CommonAreaNamespaceTag.Study.tag,
+    [Dyson360ZoneIcon.Toilet]:      CommonAreaNamespaceTag.Toilet.tag,
+    [Dyson360ZoneIcon.UtilityRoom]: CommonAreaNamespaceTag.UtilityRoom.tag,
+    [Dyson360ZoneIcon.Work]:        CommonAreaNamespaceTag.Office.tag,
+    [Dyson360ZoneIcon.Custom]:      null
+};
 
 // A Dyson 360 Vis Nav device
-export class DysonDevice360VisNav extends DysonDevice360ZonesMixin(DysonDevice360Base) {
+export class DysonDevice360VisNav
+    extends DysonDevice360ZonesMixin<Dyson360PersistentMapMetadataV1, typeof DysonDevice360Base>
+    (DysonDevice360Base) {
     static override readonly model = { type: '277', number: 'RB03', name: '360 Vis Nav' };
 
     override getBatteryPartNumber = () => '967864-02';
@@ -112,15 +145,15 @@ export class DysonDevice360VisNav extends DysonDevice360ZonesMixin(DysonDevice36
         // Update the Service Area cluster when the zone status changes
         const { currentCleaningMode: cleaningMode, cleaningProgramme, state, zoneStatus } = status;
         let cleaningStatus: Dyson360CleaningStatus | undefined;
+        let currentZone: Dyson360CurrentZone | undefined;
         if (state.startsWith('FULL_CLEAN_')) {
             assertIsDefined(cleaningMode);
+            const { persistentMapId: mapId, zonesDefinitionVersion: mapVersion, zoneId } = status;
             if (cleaningMode === Dyson360CleaningMode.Global) {
-                // No map or zone for global cleans
+                // No zone status for global cleans
                 cleaningStatus = { cleaningMode };
             } else if (zoneStatus) {
-                // Live zone status available
-                const { persistentMapId: mapId, zonesDefinitionVersion: mapVersion } = status;
-                // (persistent map might be cleared first at the end of a clean)
+                // Live zone status available (but persistent map might not)
                 if (mapId) cleaningStatus = { cleaningMode, mapId, mapVersion, zoneStatus };
             } else if (cleaningProgramme && 'orderedZones' in cleaningProgramme) {
                 // No live zone status, so synthesise from cleaning programme
@@ -135,13 +168,31 @@ export class DysonDevice360VisNav extends DysonDevice360ZonesMixin(DysonDevice36
                     zoneStatus: [...zones].map(zoneId => ({ zoneId, cleanStatus: Dyson360ZoneCleanStatus.Pending }))
                 };
             }
+
+            // The robot's current zone might be known regardless of clean type
+            if (mapId && zoneId) currentZone = { mapId, mapVersion, zoneId };
         }
-        await this.updateZoneStatus(cleaningStatus);
+        await this.updateZoneStatus(cleaningStatus, currentZone);
     }
 
     // Retrieve the latest persistent map metadata
     override getPersistentMapMetadata(): Promise<Dyson360PersistentMapMetadataResponseV1> | undefined {
         return this.api?.getPersistentMapMetadata360V1();
+    }
+
+    // Generate fingerprints for a Dyson zone
+    override getZoneFingerprints(zone: Dyson360PersistentMapMetadataZoneV1): Dyson360ZoneFingerprints {
+        const fingerprints = super.getZoneFingerprints(zone);
+        if (zone.icon !== Dyson360ZoneIcon.Custom) fingerprints.icon = zone.icon;
+        return fingerprints;
+    }
+
+    // Use explicit table to map 360 Vis Nav zone icon to Matter common area tag
+    override getZoneCommonAreaTag(zone: Dyson360PersistentMapMetadataZoneV1): Dyson360CommonAreaTag {
+        const mapping = LOCATION_ICON_MAP[zone.icon];
+        if (!Array.isArray(mapping)) return mapping;
+        const match = mapping.find(([re]) => re.test(zone.name));
+        return match ? match[1] : null;
     }
 
     // Retrieve details of a completed clean

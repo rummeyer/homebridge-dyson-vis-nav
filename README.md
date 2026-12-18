@@ -32,7 +32,7 @@ Your robot appears in the Home app as a genuine **robot vacuum cleaner**, with t
 - **Battery level**, charging state and low-battery warning
 - **What it is doing right now** — cleaning, paused, heading for the dock, charging, docked
 - **Problems, in plain language** — bin full or missing, stuck, wheels jammed, sensor obscured, and more
-- **Room cleaning**, for the rooms you have mapped in the MyDyson app
+- **Room cleaning**, for the rooms you have mapped in the MyDyson app. Each room keeps its place in the Home app when you rename, redraw or add rooms, and the robot reports the room it is in on a full clean too
 - **Maps of your last 5 cleans** in the plugin's settings — see [Maps of recent cleans](#maps-of-recent-cleans)
 - **Siri**: *"Hey Siri, start the vacuum"*, *"Hey Siri, send the vacuum to its dock"*
 

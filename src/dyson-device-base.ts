@@ -3,6 +3,7 @@
 // Derived from matterbridge-dyson-robot, copyright © 2025-2026 Alexander Thoukydides
 
 import { utf8Truncate } from './utf8-truncate.js';
+import NodePersist from 'node-persist';
 import type { API } from 'homebridge';
 import { AnsiLogger } from './logger.js';
 import { Config } from './config-types.js';
@@ -28,6 +29,7 @@ export type DysonDeviceConstructorParams<MQTT extends DysonMqttLike = DysonMqttL
     log:    AnsiLogger,
     config: Config,
     hbApi:  API,
+    persist: NodePersist.LocalStorage,
     device: DeviceConfigMqtt,
     mqtt:   MQTT,
     api?:   DysonCloudAPIDevice
@@ -54,6 +56,7 @@ export abstract class DysonDevice<MQTT extends DysonMqttLike = DysonMqttLike> {
         readonly log:       AnsiLogger,
         readonly config:    Config,
         readonly hbApi:     API,
+        readonly persist:   NodePersist.LocalStorage,
         readonly device:    DeviceConfigMqtt,
         readonly mqtt:      MQTT,
         readonly api?:      DysonCloudAPIDevice

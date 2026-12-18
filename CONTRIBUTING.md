@@ -97,15 +97,15 @@ enumerated attribute as a plain `number`, so nothing more is needed.
 - **`ESNext.Collection`** is in `src/tsconfig.json`'s `lib`, because upstream's
   `ti-tagged-*.ts` use `Set.union` and friends — in Node since 22.
 
-#### Not adopted yet (from the 1.14.4 sync)
-
-Persistent mapping of Dyson zones to Matter areas (upstream 1.13.4), the
-robot's current zone during whole-home cleans and inferred from its position
-(1.14.2), and the zone icons' common-area tags. They span
-`dyson-device-360-zones.ts`, `dyson-device-360.ts`, `dyson-device-base.ts`
-(a persistence parameter) and `dyson-device.ts`, and change how rooms appear in
-the Home app — a port of their own, worth doing next. Until then those files
-stay at the 1.12.4 port, apart from the message type the new validation needs.
+- **Matter map and area identifiers count from 1**, where upstream's
+  persistent zone mapping (1.13.4) counts from 0. Before the mapping was
+  persisted this port counted from 1, so the first saved mapping keeps the
+  areas Apple Home already knows. Two lines in `dyson-device-360-zones.ts`.
+- **`ServiceArea.Map`, `Area`, `AreaInfo` and `Progress`** in
+  `matter-clusters.ts` are `new`-able like matter.js's struct classes but
+  return plain objects, so the zone code is taken from upstream as it is.
+- **The device constructor takes `hbApi` before `persist`**: the Homebridge
+  API is this port's addition, the persistent store upstream's.
 
 ---
 

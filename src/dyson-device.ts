@@ -39,7 +39,7 @@ export async function createDysonDevice(
     await mqtt.waitUntilInitialised(MQTT_CACHE_FALLBACK_DELAY);
 
     // Create the Dyson device itself
-    return new deviceClass(log, config, hbApi, device, mqtt, device.api);
+    return new deviceClass(log, config, hbApi, persist, device, mqtt, device.api);
 }
 
 // Test whether a specific model is supported
