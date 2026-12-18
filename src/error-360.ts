@@ -2,6 +2,7 @@
 // Copyright © 2026 Oliver Rummeyer
 // Derived from matterbridge-dyson-robot, copyright © 2025-2026 Alexander Thoukydides
 
+import { utf8Truncate, utf8TruncateNullable } from './utf8-truncate.js';
 import {
     ModeBase,
     RvcOperationalState,
@@ -33,11 +34,11 @@ export class RvcOperationalStateError extends Error {
     static toStruct(err?: unknown, defaultId: RvcOperationalState.ErrorState = VENDOR_ERROR_360): RvcOperationalState.ErrorStateStruct {
         return err instanceof RvcOperationalStateError ? {
             errorStateId:       err.id,
-            errorStateLabel:    err.label  ?.substring(0, 64) ?? undefined,
-            errorStateDetails:  err.details?.substring(0, 64) ?? ''
+            errorStateLabel:    utf8TruncateNullable(err.label, 64) ?? undefined,
+            errorStateDetails:  utf8Truncate(err.details ?? '', 64)
         } : err ? {
             errorStateId:       defaultId,
-            errorStateLabel:    err instanceof Error ? err.message.substring(0, 64) : 'Unknown error',
+            errorStateLabel:    err instanceof Error ? utf8Truncate(err.message, 64) : 'Unknown error',
             errorStateDetails:  ''
         } : {
             errorStateId:       RvcOperationalState.ErrorState.NoError,

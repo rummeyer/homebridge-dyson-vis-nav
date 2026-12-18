@@ -1,8 +1,8 @@
 {
     "repository": "https://github.com/thoukydides/matterbridge-dyson-robot.git",
     "baseline": {
-        "ref": "v1.14.4",
-        "commit": "6cacb47e16898e9c5bf461b7dae462d60b22c8da"
+        "ref": "v1.14.6",
+        "commit": "780abc81b34bd92872018b6ab032a13f807c91ee"
     },
     "comment": [
         "The Dyson protocol layer is carried over from matterbridge-dyson-robot",

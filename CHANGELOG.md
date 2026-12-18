@@ -11,6 +11,13 @@ the plugin; the reasoning behind each one is in the commit it came from.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Room, map and error names with umlauts or emoji** are shortened to
+  Matter's limits in bytes, not characters, and never cut through a
+  character; a shortened name ends in "…" (upstream 1.14.5). The protocol
+  layer is now at matterbridge-dyson-robot 1.14.6.
+
 ## [1.4.13] — 2026-11-30
 
 ### Changed

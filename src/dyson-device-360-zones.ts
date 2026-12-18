@@ -2,6 +2,7 @@
 // Copyright © 2026 Oliver Rummeyer
 // Derived from matterbridge-dyson-robot, copyright © 2025-2026 Alexander Thoukydides
 
+import { utf8Truncate } from './utf8-truncate.js';
 import {
     Dyson360CleaningMode,
     Dyson360CleaningProgramme,
@@ -359,7 +360,7 @@ export function DysonDevice360ZonesMixin<TBase extends AbstractConstructor<Dyson
                 const mapId = this.makeMapId(map);
                 const supportedMap: ServiceArea.Map = {
                     mapId,
-                    name:   map.name?.substring(0, 64) ?? ''
+                    name:   utf8Truncate(map.name ?? '', 64)
                 };
                 this.supportedMaps.push(supportedMap);
                 this.mapFromMatter.set(mapId, map);
@@ -372,7 +373,7 @@ export function DysonDevice360ZonesMixin<TBase extends AbstractConstructor<Dyson
                         areaId,
                         areaInfo: {
                             locationInfo: {
-                                locationName:   zone.name.substring(0, 128),
+                                locationName:   utf8Truncate(zone.name, 128),
                                 floorNumber:    null,
                                 areaType:       this.makeLocationAreaType(zone)
                             },
